@@ -30,8 +30,8 @@ const performList = async (z: ZObject, bundle: Bundle) => {
       Authorization: `Bearer ${bundle.authData.access_token}`,
     },
     params: {
-      spaceId: bundle.inputData.space_id != null ? bundle.inputData.space_id : null,
-      projectId: bundle.inputData.project_id != null ? bundle.inputData.project_id : null,
+      spaceId: bundle.inputData.space_id || null,
+      projectId: bundle.inputData.project_id || null,
     },
   };
 
@@ -58,8 +58,8 @@ const performSubscribe = async (z: ZObject, bundle: Bundle) => {
     body: {
       hookUrl: bundle.targetUrl,
       triggerType: 'TaskDue',
-      spaceId: bundle.inputData.space_id != null ? bundle.inputData.space_id : null,
-      projectId: bundle.inputData.project_id != null ? bundle.inputData.project_id : null,
+      spaceId: bundle.inputData.space_id || null,
+      projectId: bundle.inputData.project_id || null,
     },
   };
 

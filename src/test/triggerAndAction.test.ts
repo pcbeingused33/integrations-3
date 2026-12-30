@@ -2,6 +2,7 @@ import { Bundle, ZObject } from 'zapier-platform-core';
 
 import CreateTask from '../creates/createTask';
 import { NewComment } from '../triggers/publicWebhook';
+import TaskDue from '../triggers/taskDue';
 
 // The walk-through in docs/build-a-trigger-and-an-action.md points at these tests.
 // They run each perform function with a stand-in for the Zapier `z` object, so
@@ -72,6 +73,26 @@ describe('action: create_task', () => {
     expect(JSON.parse(calls[0].body ?? '{}')).toEqual({
       tasks: [{ contentType: 'text/markdown', content: 'Send the proposal', placement: 'beforeend' }],
     });
+  });
+
+  it.each(['', null])('omits a block ID of %p', async (block_id) => {
+    const { z, calls } = fakeZ({ ok: true, item: [{ id: 'task-1' }] });
+    await CreateTask.operation.perform(z, fakeBundle({ inputData: { project_id: 'p', content: 'x', block_id } }));
+    expect(JSON.parse(calls[0].body ?? '{}').tasks[0]).not.toHaveProperty('taskId');
+  });
+
+  it.each(['', null])('skips assignment for a member ID of %p', async (member_id) => {
+    const { z, calls } = fakeZ({ ok: true, item: [{ id: 'task-1' }] });
+    await CreateTask.operation.perform(z, fakeBundle({ inputData: { project_id: 'p', content: 'x', member_id } }));
+    expect(calls).toHaveLength(1);
+  });
+
+  it('creates the task in the selected block and assigns the selected member', async () => {
+    const { z, calls } = fakeZ({ ok: true, item: [{ id: 'task-1' }] });
+    const inputData = { project_id: 'p', content: 'x', block_id: 'block-1', member_id: 'alex' };
+    await CreateTask.operation.perform(z, fakeBundle({ inputData }));
+    expect(JSON.parse(calls[0].body ?? '{}').tasks[0].taskId).toBe('block-1');
+    expect(JSON.parse(calls[1].body ?? '{}')).toEqual({ handles: ['alex'] });
   });
 
   it('splits content over 2000 characters into more than one task', async () => {
@@ -145,5 +166,18 @@ describe('action: create_task', () => {
       }),
     );
     expect(calls).toHaveLength(1);
+  });
+});
+
+describe('trigger: task_due', () => {
+  it.each(['', null, undefined, 'selected'])('uses the same filters for samples and subscriptions with %p', async (id) => {
+    const request = jest.fn().mockResolvedValue({ throwForStatus: jest.fn(), json: { results: [] } });
+    const z = { request } as unknown as ZObject;
+    const bundle = fakeBundle({ inputData: { space_id: id, project_id: id } });
+    await TaskDue.operation.performList(z, bundle);
+    await TaskDue.operation.performSubscribe(z, bundle);
+    const filters = { spaceId: id || null, projectId: id || null };
+    expect(request.mock.calls[0][1].params).toEqual(filters);
+    expect(request.mock.calls[1][1].body).toMatchObject(filters);
   });
 });

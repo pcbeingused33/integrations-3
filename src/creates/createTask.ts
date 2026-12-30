@@ -161,7 +161,7 @@ const perform = async (z: ZObject, bundle: Bundle) => {
       placement: 'beforeend',
     };
 
-    if (bundle.inputData.block_id != null) {
+    if (bundle.inputData.block_id != null && bundle.inputData.block_id !== '') {
       task.taskId = bundle.inputData.block_id as string;
     }
 
@@ -212,7 +212,7 @@ const perform = async (z: ZObject, bundle: Bundle) => {
     }
   }
 
-  if (bundle.inputData.member_id != null) {
+  if (bundle.inputData.member_id != null && bundle.inputData.member_id !== '') {
     const createAssigneeResponse = await z.request({
       url: `https://www.taskade.com/api/v1/projects/${bundle.inputData.project_id}/tasks/${taskId}/assignees`,
       method: 'PUT',

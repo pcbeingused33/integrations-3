@@ -20,7 +20,7 @@ interface ProjectsResponseError {
 type ProjectsResponse = ProjectsResponseOk | ProjectsResponseError;
 
 const perform = async (z: ZObject, bundle: Bundle) => {
-  if (bundle.inputData.space_id == null) {
+  if (bundle.inputData.space_id == null || bundle.inputData.space_id === '') {
     // GET /me/projects is page-numbered. Zapier asks for the next page when the
     // user clicks "Load more", so read the page that Zapier asks for.
     const params = dropdownPageParams(bundle);

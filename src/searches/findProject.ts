@@ -4,15 +4,16 @@ import { ApiResponse, listAllPages, parseOk, request } from '../client';
 import { spaceField } from '../fields';
 
 const perform = async (z: ZObject, bundle: Bundle) => {
+  const hasFolder = bundle.inputData.space_id != null && bundle.inputData.space_id !== '';
   const path =
-    bundle.inputData.space_id != null
+    hasFolder
       ? `/folders/${bundle.inputData.space_id}/projects`
       : '/me/projects';
 
   // The match runs here, over the projects that the API returns. GET /me/projects
   // is page-numbered, so read each page. GET /folders/{folderId}/projects takes no page parameter.
   let projects: Array<Record<string, unknown>>;
-  if (bundle.inputData.space_id != null) {
+  if (hasFolder) {
     const response = await request(z, bundle, { method: 'GET', path, params: { limit: '100' } });
     const data: ApiResponse = parseOk(z, response.json);
     projects = data.items ?? [];

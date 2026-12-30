@@ -61,9 +61,9 @@ describe('dropdown: get_all_projects without a folder', () => {
     expect(ids(second)).toEqual(Array.from({ length: 50 }, (_, index) => `id-${index + 101}`));
   });
 
-  it('sends the page and limit parameters of GET /me/projects', async () => {
+  it.each([undefined, null, ''])('pages GET /me/projects with folder ID %p', async (space_id) => {
     const { z, calls } = pagedZ(150);
-    await GetAllProjects.operation.perform(z, bundleFor({}, 1));
+    await GetAllProjects.operation.perform(z, bundleFor({ space_id }, 1));
     expect(calls[0].url).toBe('https://www.taskade.com/api/v1/me/projects');
     expect(calls[0].params).toEqual({ limit: '100', page: '2' });
   });
@@ -97,9 +97,9 @@ describe('dropdown: get_all_projects in a folder', () => {
 });
 
 describe('search: find_project without a folder', () => {
-  it('finds a project that is after the first 100', async () => {
+  it.each([undefined, null, ''])('finds a project after the first 100 with folder ID %p', async (space_id) => {
     const { z } = pagedZ(150);
-    const result = await FindProject.operation.perform(z, bundleFor({ query: 'Row 130' }));
+    const result = await FindProject.operation.perform(z, bundleFor({ query: 'Row 130', space_id }));
     expect(result).toEqual([{ id: 'id-130', name: 'Row 130' }]);
   });
 
